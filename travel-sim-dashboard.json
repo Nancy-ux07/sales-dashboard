@@ -1,0 +1,117 @@
+{
+  "info": {
+    "_postman_id": "25916912-5bc4-4183-af2e-0daadc15a9ca",
+    "name": "travel-sim-dashboard",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56898924",
+    "_collection_link": "https://go.postman.co/collection/56898924-25916912-5bc4-4183-af2e-0daadc15a9ca?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET products",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "GET orders",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "GET users",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "GET destinations",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ],
+  "default_sales_data": {
+    "meta": {
+      "location": "Mumbai Airport (BOM - T2)",
+      "date": "30 Jun 2026",
+      "source": "Permanent Postman Collection (travel-sim-dashboard)"
+    },
+    "today_performance": {
+      "orders": 21,
+      "revenue": 16.76,
+      "raw_revenue": 16760,
+      "trend_pct": 14.2
+    },
+    "june_mtd": {
+      "orders": 1024,
+      "revenue": 907.51,
+      "raw_revenue": 907510,
+      "trend_pct": 8.6
+    },
+    "prev_month_same_day": {
+      "orders": 921,
+      "revenue": 777.31,
+      "raw_revenue": 777310
+    },
+    "prev_month_total": {
+      "orders": 964,
+      "revenue": 818.90,
+      "raw_revenue": 818900
+    },
+    "leaderboard": [
+      { "id": 1, "rank": 1, "name": "Faizan", "dayOrders": 7, "dayRev": 4.7, "mtdOrders": 240, "mtdRevenue": 223.8, "arpu": 932, "target": 200, "prevMonth": 3, "email": "faizan@voyx.in", "simType": "Asia Unlimited" },
+      { "id": 2, "rank": 2, "name": "Talha", "dayOrders": 0, "dayRev": 0.0, "mtdOrders": 188, "mtdRevenue": 162.0, "arpu": 861.7, "target": 200, "prevMonth": 5, "email": "talha@voyx.in", "simType": "Global eSIM" },
+      { "id": 3, "rank": 3, "name": "Nidhi", "dayOrders": 6, "dayRev": 4.6, "mtdOrders": 162, "mtdRevenue": 135.5, "arpu": 837, "target": 200, "prevMonth": 4, "email": "nidhi@voyx.in", "simType": "Thailand Special" },
+      { "id": 4, "rank": 4, "name": "Bhageshri", "dayOrders": 0, "dayRev": 0.0, "mtdOrders": 136, "mtdRevenue": 108.1, "arpu": 795, "target": 200, "prevMonth": 1, "email": "bhageshri@voyx.in", "simType": "Europe Pass" },
+      { "id": 5, "rank": 5, "name": "Sanika", "dayOrders": 7, "dayRev": 6.7, "mtdOrders": 128, "mtdRevenue": 117.4, "arpu": 918, "target": 200, "prevMonth": 1, "email": "sanika@voyx.in", "simType": "ASEAN Pack" },
+      { "id": 6, "rank": 6, "name": "Prabhat", "dayOrders": 1, "dayRev": 0.8, "mtdOrders": 121, "mtdRevenue": 119.6, "arpu": 989, "target": 200, "prevMonth": 2, "email": "prabhat@voyx.in", "simType": "Vietnam Tourist" },
+      { "id": 7, "rank": 7, "name": "Farooq", "dayOrders": 0, "dayRev": 0.0, "mtdOrders": 25, "mtdRevenue": 22.4, "arpu": 897, "target": 200, "prevMonth": 0, "email": "farooq@voyx.in", "simType": "Singapore 10GB" }
+    ],
+    "top_destinations": [
+      { "destination": "Thailand [True]", "count": 328, "pct": 41 },
+      { "destination": "Thailand", "count": 314, "pct": 39 },
+      { "destination": "Singapore, Malaysia", "count": 53, "pct": 7 },
+      { "destination": "Vietnam", "count": 52, "pct": 6 },
+      { "destination": "Singapore, Malaysia, Thailand...", "count": 22, "pct": 3 },
+      { "destination": "Singapore, Malaysia, Indonesia...", "count": 21, "pct": 3 },
+      { "destination": "Vietnamobile", "count": 19, "pct": 2 }
+    ],
+    "daily_summary": [
+      { "date": "01-06", "orders": 35, "revenue": 31 },
+      { "date": "03-06", "orders": 42, "revenue": 38 },
+      { "date": "05-06", "orders": 28, "revenue": 26 },
+      { "date": "07-06", "orders": 53, "revenue": 47 },
+      { "date": "09-06", "orders": 30, "revenue": 29 },
+      { "date": "11-06", "orders": 49, "revenue": 44 },
+      { "date": "13-06", "orders": 31, "revenue": 28 },
+      { "date": "15-06", "orders": 34, "revenue": 30 },
+      { "date": "17-06", "orders": 44, "revenue": 39 },
+      { "date": "19-06", "orders": 28, "revenue": 24 },
+      { "date": "21-06", "orders": 38, "revenue": 34 },
+      { "date": "23-06", "orders": 25, "revenue": 22 },
+      { "date": "25-06", "orders": 40, "revenue": 35 },
+      { "date": "27-06", "orders": 28, "revenue": 25 },
+      { "date": "30-06", "orders": 21, "revenue": 16.76 }
+    ],
+    "monthly_summary": [
+      { "month": "Nov 25", "revenue": 80, "orders": 110 },
+      { "month": "Dec 25", "revenue": 220, "orders": 290 },
+      { "month": "Jan 26", "revenue": 380, "orders": 450 },
+      { "month": "Feb 26", "revenue": 510, "orders": 620 },
+      { "month": "Mar 26", "revenue": 640, "orders": 740 },
+      { "month": "Apr 26", "revenue": 780, "orders": 860 },
+      { "month": "May 26", "revenue": 950, "orders": 990 },
+      { "month": "Jun 26", "revenue": 1024, "orders": 1024 }
+    ]
+  }
+}

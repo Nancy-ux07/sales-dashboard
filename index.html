@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark" data-theme="orange">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voyx Admin | Airport Sales Dashboard</title>
+  <meta name="description" content="High-performance, multi-theme sales dashboard with dark black and light white background modes, 3D Globe regional explorer, and 4 analytics graphs.">
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Top Navigation Header -->
+    <header class="navbar">
+      <div class="nav-left">
+        <div class="brand">
+          <div class="logo-icon">
+            <svg viewBox="0 0 40 40" width="32" height="32">
+              <path d="M8 10 L20 32 L32 10" stroke="url(#voyx-grad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="20" cy="14" r="4" fill="#FF5722" />
+              <defs>
+                <linearGradient id="voyx-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FF7A00" />
+                  <stop offset="100%" stop-color="#FF2A00" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="logo-title">V<span class="logo-o">O</span>YX</span>
+            <span class="location-badge" id="currentStationBadge"><i data-lucide="map-pin"></i> Mumbai Airport (BOM - T2)</span>
+          </div>
+        </div>
+
+        <button class="date-selector" id="openCalendarBtn" title="Click to filter date range">
+          <i data-lucide="calendar"></i>
+          <span id="currentDateDisplay">18 Aug 2026</span>
+          <i data-lucide="chevron-down" class="chevron"></i>
+        </button>
+      </div>
+
+      <div class="nav-center">
+        <nav class="nav-tabs">
+          <button class="nav-tab active" data-tab="dashboard">
+            <i data-lucide="layout-dashboard"></i> Dashboard
+          </button>
+          <button class="nav-tab" data-tab="wallet">
+            <i data-lucide="wallet"></i> Wallet Summary
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <!-- BACKGROUND MODE CHOICE TOGGLE (DARK BLACK vs LIGHT WHITE) -->
+        <button id="modeToggleBtn" class="mode-toggle-btn" title="Toggle Dark Black or Light White Background Mode">
+          <i data-lucide="sun" id="modeIcon"></i>
+        </button>
+
+        <!-- 3 Immersive Color Accent Themes Selector -->
+        <div class="theme-pill-selector" title="Switch Accent Color Palette">
+          <button class="theme-dot-btn orange active" data-theme-set="orange" title="Voyx Orange Accent"></button>
+          <button class="theme-dot-btn red" data-theme-set="red" title="Crimson Red Accent"></button>
+          <button class="theme-dot-btn emerald" data-theme-set="emerald" title="Cyberpunk Emerald Accent"></button>
+        </div>
+
+        <button id="slideshowBtn" class="btn btn-secondary" title="Launch TV Kiosk Presentation Mode">
+          <i data-lucide="tv"></i>
+          <span>TV Kiosk</span>
+        </button>
+
+        <button id="connectDataBtn" class="btn btn-primary" title="Sync Data Sources">
+          <i data-lucide="database"></i>
+          <span>Sync Data</span>
+          <span id="syncBadge" class="badge-dot online"></span>
+        </button>
+
+        <button id="downloadCsvBtn" class="btn btn-outline">
+          <i data-lucide="download"></i>
+          <span>CSV Export</span>
+        </button>
+
+        <div class="user-profile" id="openAdminProfileBtn" title="Admin Security Settings">
+          <div class="avatar">VA</div>
+          <div class="user-info">
+            <span class="user-name">Voyx Admin</span>
+            <span class="user-role" id="roleBadgeDisplay"><i data-lucide="shield-check" style="width:10px;height:10px;color:#10B981"></i> Manager</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Content -->
+    <main class="main-content">
+      <!-- TAB 1: DASHBOARD VIEW -->
+      <section id="dashboardTab" class="tab-content active">
+
+        <!-- LARGE INTERACTIVE 3D GLOBE HERO SECTION -->
+        <div class="section-title">
+          <h3><i data-lucide="globe" class="header-icon"></i> INTERACTIVE 3D WORLD TELEMETRY GLOBE</h3>
+          <span class="click-hint">Drag cursor to spin 3D globe • Click any hotspot point to inspect region details</span>
+        </div>
+
+        <div class="hero-globe-container">
+          <div class="globe-header-info">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="card-tag">GLOBAL 3D TELEMETRY HUB</span>
+              <span class="count-pill" style="color:#10B981;background:rgba(16,185,129,0.15)">140+ Countries Roaming</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted)">
+              Hotspots: <span class="bold text-orange">Asia (APAC)</span> • <span>Europe (EU)</span> • <span>Americas (AMER)</span> • <span>Middle East (MEA)</span>
+            </div>
+          </div>
+
+          <!-- 3D Large Orbiting Canvas Globe -->
+          <canvas id="hero3DGlobeCanvas" class="globe-canvas-large" width="700" height="400"></canvas>
+
+          <div class="globe-instructions">
+            <i data-lucide="mouse-pointer-click" style="width:14px;height:14px;color:var(--brand-primary)"></i>
+            <span>Drag cursor across globe to rotate 360° • Click glowing regional markers for full data breakdown</span>
+          </div>
+        </div>
+
+        <!-- HERO STAT CARDS -->
+        <div class="stats-grid">
+          <!-- Card 1: Today Performance -->
+          <div class="stat-card hero-card">
+            <div class="card-header">
+              <span class="card-tag">TODAY PERFORMANCE</span>
+              <span class="live-pulse"><span class="pulse-dot"></span> LIVE</span>
+            </div>
+            <div class="card-body">
+              <div class="hero-metric">
+                <span class="metric-value" id="todayOrders">28</span>
+                <span class="metric-label">Orders</span>
+              </div>
+              <div class="hero-submetric">
+                <span class="submetric-symbol">₹</span>
+                <span class="submetric-value" id="todayRevenue">24.85K</span>
+                <span class="submetric-label">Revenue</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="trend-badge positive"><i data-lucide="trending-up"></i> +18.4% vs yesterday</span>
+            </div>
+          </div>
+
+          <!-- Card 2: June MTD -->
+          <div class="stat-card">
+            <div class="card-header">
+              <span class="card-title">AUGUST MTD</span>
+              <div class="icon-circle orange"><i data-lucide="bar-chart-2"></i></div>
+            </div>
+            <div class="card-body">
+              <div class="main-number" id="mtdOrders">1,482</div>
+              <div class="sub-number"><span class="currency">₹</span><span id="mtdRevenue">1,280.40K</span> <span class="lbl">Revenue</span></div>
+            </div>
+            <div class="card-footer">
+              <span class="trend-badge positive"><i data-lucide="arrow-up-right"></i> +12.8% vs prev month</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Prev Month (Same Day) -->
+          <div class="stat-card">
+            <div class="card-header">
+              <span class="card-title">PREV MONTH (SAME DAY)</span>
+              <div class="icon-circle blue"><i data-lucide="rotate-ccw"></i></div>
+            </div>
+            <div class="card-body">
+              <div class="main-number" id="prevSameDayOrders">1,120</div>
+              <div class="sub-number"><span class="currency">₹</span><span id="prevSameDayRevenue">980.50K</span> <span class="lbl">Revenue</span></div>
+            </div>
+            <div class="card-footer">
+              <span class="comparison-note">Same timeline benchmark</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Prev Month Total -->
+          <div class="stat-card">
+            <div class="card-header">
+              <span class="card-title">PREV MONTH</span>
+              <div class="icon-circle purple"><i data-lucide="calendar"></i></div>
+            </div>
+            <div class="card-body">
+              <div class="main-number" id="prevMonthOrders">1,240</div>
+              <div class="sub-number"><span class="currency">₹</span><span id="prevMonthRevenue">1,105.20K</span> <span class="lbl">Revenue</span></div>
+            </div>
+            <div class="card-footer">
+              <span class="comparison-note">Full month total</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 INTERACTIVE ANALYTICS GRAPHS -->
+        <div class="section-title">
+          <h3><i data-lucide="activity" class="header-icon"></i> INTERACTIVE SALES ANALYTICS</h3>
+          <span class="click-hint">Click any chart to open in Fullview Workspace Page</span>
+        </div>
+
+        <div class="graphs-4-grid">
+          <!-- Graph 1: Daily Revenue & Orders Line Chart -->
+          <div class="chart-card" onclick="openFullViewChart('daily', 'Daily Revenue & Orders Telemetry')">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="line-chart" class="header-icon"></i>
+                <h3>Daily Revenue & Orders</h3>
+              </div>
+              <div class="chart-legend-custom">
+                <span class="legend-item"><span class="dot orange"></span> Revenue</span>
+                <span class="legend-item"><span class="dot blue"></span> Orders</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="dailySummaryChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Graph 2: Monthly Growth Area Chart -->
+          <div class="chart-card" onclick="openFullViewChart('monthly', 'Monthly Growth Trajectory')">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="trending-up" class="header-icon"></i>
+                <h3>Monthly Revenue Trajectory</h3>
+              </div>
+              <span class="count-pill" style="color:#10B981">+752.5% YTD</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="monthlySummaryChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Graph 3: Hourly Sales Peak Bar Chart -->
+          <div class="chart-card" onclick="openFullViewChart('hourly', 'Airport Departure Hourly Peak Traffic')">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="bar-chart-3" class="header-icon"></i>
+                <h3>Hourly Departure Peak Velocity</h3>
+              </div>
+              <span class="count-pill">Peak: 20:00 PM</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="hourlyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Graph 4: eSIM vs Physical SIM Split Donut Chart -->
+          <div class="chart-card" onclick="openFullViewChart('techSplit', 'eSIM vs Physical SIM Conversion Split')">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="pie-chart" class="header-icon"></i>
+                <h3>eSIM vs Physical SIM Split</h3>
+              </div>
+              <span class="count-pill" style="color:#FF5722">68% eSIM Share</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="techSplitChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEADERBOARD & TOP DESTINATIONS -->
+        <div class="middle-grid">
+          <!-- Daily Leaderboard Section -->
+          <div class="card leaderboard-card">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="trophy" class="header-icon"></i>
+                <h3>DAILY LEADERBOARD</h3>
+                <span class="count-pill" id="repCountBadge">7 Sales Reps</span>
+              </div>
+              <div class="header-actions">
+                <div class="search-box" style="background:var(--bg-main);padding:2px 8px;border-radius:8px;border:1px solid var(--border-color)">
+                  <i data-lucide="search" style="width:14px;height:14px;color:var(--text-muted)"></i>
+                  <input type="text" id="leaderboardSearch" placeholder="Search sales rep..." style="border:none!important;background:transparent!important">
+                </div>
+                <div class="filter-dropdown">
+                  <select id="targetFilter">
+                    <option value="all">All Reps</option>
+                    <option value="achieved">Target Achieved (>=100%)</option>
+                    <option value="pending">In Progress (<100%)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="leaderboard-table" id="leaderboardTable">
+                <thead>
+                  <tr>
+                    <th data-sort="rank" class="sortable"># <i data-lucide="arrow-up-down"></i></th>
+                    <th data-sort="name" class="sortable">SALES REP <i data-lucide="arrow-up-down"></i></th>
+                    <th data-sort="dayOrders" class="sortable">TODAY <i data-lucide="arrow-up-down"></i></th>
+                    <th data-sort="mtdOrders" class="sortable">MTD ORDERS <i data-lucide="arrow-up-down"></i></th>
+                    <th data-sort="mtdRevenue" class="sortable">MTD REV <i data-lucide="arrow-up-down"></i></th>
+                    <th data-sort="arpu" class="sortable">ARPU <i data-lucide="arrow-up-down"></i></th>
+                    <th data-sort="targetPct" class="sortable">TARGET % <i data-lucide="arrow-up-down"></i></th>
+                    <th data-sort="prevMonth" class="sortable">PREV MONTH <i data-lucide="arrow-up-down"></i></th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTbody">
+                  <!-- Dynamic Rows populated by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Top Destinations Card -->
+          <div class="card destinations-card">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="globe" class="header-icon"></i>
+                <h3>TOP DESTINATIONS</h3>
+              </div>
+              <span class="badge-mini" id="totalDestinationsBadge">7 Active</span>
+            </div>
+
+            <div class="destinations-list" id="destinationsList">
+              <!-- Dynamic Destination Items populated by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- EXTRA TELEMETRY SECTIONS -->
+        <div class="section-title">
+          <h3><i data-lucide="radio" class="header-icon"></i> HARDWARE & NETWORK LATENCY MONITOR</h3>
+        </div>
+
+        <div class="graphs-4-grid">
+          <div class="card">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="wifi" class="header-icon"></i>
+                <h3>AIRPORT KIOSK HARDWARE STATUS</h3>
+              </div>
+              <span class="count-pill" style="color:#10B981">4/4 Online</span>
+            </div>
+            <div id="kioskStatusContainer">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-section-header">
+              <div class="header-title">
+                <i data-lucide="zap" class="header-icon"></i>
+                <h3>NETWORK SPEED & CSAT SCORE</h3>
+              </div>
+              <span class="count-pill" style="color:#10B981">98.6% CSAT</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+              <div style="display:flex;justify-content:space-between;padding:12px;background:var(--bg-main);border-radius:8px">
+                <span class="text-muted">eSIM Activation Time</span>
+                <span class="bold text-orange">4.2 Seconds</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:12px;background:var(--bg-main);border-radius:8px">
+                <span class="text-muted">Direct Server Latency</span>
+                <span class="bold text-green">18ms Global CDN</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:12px;background:var(--bg-main);border-radius:8px">
+                <span class="text-muted">Supabase Sync Uptime</span>
+                <span class="bold" style="color:#3B82F6">100.0% Realtime</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- TAB 2: WALLET SUMMARY VIEW -->
+      <section id="walletTab" class="tab-content">
+        <div class="wallet-header-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px">
+          <div class="stat-card hero-card">
+            <span class="card-tag">TOTAL WALLET BALANCE</span>
+            <div class="main-number">₹<span id="walletTotal">6,42,850.00</span></div>
+            <span class="trend-badge positive"><i data-lucide="check-circle"></i> Supabase Verified</span>
+          </div>
+          <div class="stat-card">
+            <span class="card-title">PENDING DISBURSEMENTS</span>
+            <div class="main-number text-orange">₹<span id="walletPending">84,120.00</span></div>
+            <span class="comparison-note">7 Reps Payout Queue</span>
+          </div>
+          <div class="stat-card">
+            <span class="card-title">TOTAL COMMISSION PAID</span>
+            <div class="main-number text-green">₹<span id="walletCommission">2,48,900.00</span></div>
+            <span class="comparison-note">Current Financial Quarter</span>
+          </div>
+        </div>
+
+        <div class="card wallet-table-card">
+          <div class="card-section-header">
+            <div class="header-title">
+              <i data-lucide="credit-card" class="header-icon"></i>
+              <h3>SALES REP WALLET & PAYOUT BREAKDOWN</h3>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportWalletBtn">
+              <i data-lucide="file-spreadsheet"></i> Export Payout Sheet
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>SALES REP</th>
+                  <th>MTD ORDERS</th>
+                  <th>GROSS REVENUE</th>
+                  <th>COMMISSION (8%)</th>
+                  <th>WALLET BALANCE</th>
+                  <th>PAYOUT STATUS</th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="walletTbody">
+                <!-- Populated via app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- REGIONAL TELEMETRY INSPECTION MODAL -->
+    <div id="regionDetailModal" class="modal-overlay">
+      <div class="modal-card region-modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i data-lucide="map" class="header-icon"></i>
+            <h3 id="regionModalTitle">Asia-Pacific (APAC) Telemetry</h3>
+          </div>
+          <button class="modal-close" id="closeRegionModalBtn" title="Return to Dashboard"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted" style="font-size:13px" id="regionModalSubtitle">Detailed sales throughput, roaming connectivity, and top destination packages for this region.</p>
+
+          <div class="region-grid-stats">
+            <div class="region-stat-box">
+              <span class="text-muted" style="font-size:11px">GROSS REGIONAL REVENUE</span>
+              <div class="bold text-orange" id="regionModalRevenue" style="font-size:22px;margin-top:2px">₹580.40K</div>
+            </div>
+            <div class="region-stat-box">
+              <span class="text-muted" style="font-size:11px">TOTAL eSIM PASSES SOLD</span>
+              <div class="bold" id="regionModalOrders" style="font-size:22px;margin-top:2px">682 Passes</div>
+            </div>
+            <div class="region-stat-box">
+              <span class="text-muted" style="font-size:11px">TOP TRAVEL DESTINATION</span>
+              <div class="bold text-green" id="regionModalTopDest" style="font-size:16px;margin-top:4px">Thailand (485 Bookings)</div>
+            </div>
+            <div class="region-stat-box">
+              <span class="text-muted" style="font-size:11px">NETWORK LATENCY</span>
+              <div class="bold" id="regionModalLatency" style="font-size:16px;margin-top:4px;color:#3B82F6">14ms Direct CDN</div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;background:var(--bg-main);padding:14px;border-radius:12px;border:1px solid var(--border-color)">
+            <h4 style="font-size:13px;margin-bottom:8px">Popular eSIM Roam Packages</h4>
+            <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border-color)">
+              <span>Thailand 10GB 15-Day Pass</span>
+              <span class="bold text-orange">₹1,499</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0">
+              <span>Singapore / Malaysia Unlimited Pass</span>
+              <span class="bold text-orange">₹2,299</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full" style="margin-top:20px" id="backToDashboardBtn">
+            <i data-lucide="arrow-left"></i> Return to Main Dashboard View
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULLVIEW SHOWCASE WORKSPACE MODAL -->
+    <div id="fullviewModal" class="modal-overlay">
+      <div class="modal-card fullview-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i data-lucide="maximize-2" class="header-icon"></i>
+            <h3 id="fullviewTitle">Standalone Fullview Workspace</h3>
+          </div>
+          <button class="modal-close" id="closeFullviewModal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="fullview-body-grid">
+            <div class="fullview-chart-box">
+              <canvas id="fullViewCanvas" style="width:100%;height:100%"></canvas>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <h4 id="fullviewSubTitle">Telemetry Analytics</h4>
+              <p class="text-muted" id="fullviewDesc" style="font-size:13px">Expanded full-screen view with deep inspection metrics and real-time transaction telemetry logs.</p>
+              <div id="fullviewSpecList" style="display:flex;flex-direction:column;gap:8px"></div>
+              <button class="btn btn-primary btn-full" style="margin-top:auto" onclick="document.getElementById('fullviewModal').classList.remove('active')">
+                <i data-lucide="check"></i> Close Workspace View
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR MODAL -->
+    <div id="calendarModal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i data-lucide="calendar" class="header-icon"></i>
+            <h3>Select Sales Reporting Period</h3>
+          </div>
+          <button class="modal-close" id="closeCalendarModal"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="date-presets-grid">
+            <button type="button" class="date-preset-btn active" data-range="today">
+              <span class="preset-name">Today</span>
+              <span class="preset-date">18 Aug 2026</span>
+            </button>
+            <button type="button" class="date-preset-btn" data-range="yesterday">
+              <span class="preset-name">Yesterday</span>
+              <span class="preset-date">17 Aug 2026</span>
+            </button>
+            <button type="button" class="date-preset-btn" data-range="mtd">
+              <span class="preset-name">August MTD</span>
+              <span class="preset-date">01 Aug - 18 Aug 2026</span>
+            </button>
+            <button type="button" class="date-preset-btn" data-range="prev_month">
+              <span class="preset-name">Previous Month</span>
+              <span class="preset-date">01 Jul - 31 Jul 2026</span>
+            </button>
+          </div>
+
+          <div class="custom-date-block">
+            <label class="form-group label" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Or Choose Custom Date Range</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="form-group">
+                <label>From Date</label>
+                <input type="date" id="customStartDate" value="2026-08-01" class="form-input">
+              </div>
+              <div class="form-group">
+                <label>To Date</label>
+                <input type="date" id="customEndDate" value="2026-08-18" class="form-input">
+              </div>
+            </div>
+          </div>
+
+          <button id="applyDateBtn" class="btn btn-primary btn-full" style="margin-top:16px">
+            <i data-lucide="check-circle"></i> Apply Date Filter & Refresh Stats
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PROFILE MODAL -->
+    <div id="adminProfileModal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i data-lucide="user-check" class="header-icon"></i>
+            <h3>Admin Profile & Security Controls</h3>
+          </div>
+          <button class="modal-close" id="closeAdminProfileModal"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="modal-body">
+          <div style="display:flex;align-items:center;gap:14px;background:var(--bg-main);padding:14px;border-radius:12px">
+            <div class="avatar" style="width:48px;height:48px;font-size:18px">VA</div>
+            <div>
+              <h3>Voyx Station Admin</h3>
+              <p class="text-muted" style="font-size:12px">admin@voyx.in • Station Manager</p>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:16px">
+            <label>Dashboard Access Mode</label>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-outline btn-full active" id="roleAdminBtn">Admin Master Mode (PIN 1234)</button>
+              <button class="btn btn-outline btn-full" id="roleViewerBtn">Public Viewer Mode</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Airport Station Location</label>
+            <select id="stationLocationSelect" class="form-input">
+              <option value="Mumbai Airport (BOM - T2)">Mumbai Airport (BOM - Terminal 2)</option>
+              <option value="Delhi Airport (DEL - T3)">Delhi Airport (DEL - Terminal 3)</option>
+              <option value="Bangalore Airport (BLR - T1)">Bangalore Airport (BLR - Terminal 1)</option>
+              <option value="Dubai Int Airport (DXB - T3)">Dubai Int Airport (DXB - Terminal 3)</option>
+            </select>
+          </div>
+
+          <button id="saveProfileSettingsBtn" class="btn btn-primary btn-full" style="margin-top:16px">
+            <i data-lucide="save"></i> Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE DATA SYNC CONNECTOR MODAL -->
+    <div id="dataModal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i data-lucide="database" class="header-icon"></i>
+            <h3>Supabase Database & API Connector</h3>
+          </div>
+          <button class="modal-close" id="closeDataModal"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="connector-tabs">
+            <button class="conn-tab active" data-conn="supabase">Supabase Database</button>
+            <button class="conn-tab" data-conn="postman">Postman API</button>
+            <button class="conn-tab" data-conn="rawjson">Paste Raw JSON</button>
+          </div>
+
+          <!-- Supabase Tab -->
+          <div id="supabaseConnView" class="conn-view active">
+            <div class="info-alert">
+              <i data-lucide="database"></i>
+              <span>Connected to Supabase Project: <strong>vdkgsxurparonapqgebu</strong>.</span>
+            </div>
+            <div class="form-group">
+              <label>Supabase Project URL</label>
+              <input type="text" id="supabaseUrlInput" value="https://vdkgsxurparonapqgebu.supabase.co" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Supabase Anon Key</label>
+              <input type="password" id="supabaseKeyInput" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZka2dzeHVycGFyb25hcHFnZWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0ODg0NDUsImV4cCI6MjA5OTA2NDQ0NX0.fEqPs3rB6zP9GeQfQ6JJ2m_wa7hbLWEtby3ODZlnM3w" class="form-input">
+            </div>
+            <button id="fetchSupabaseBtn" class="btn btn-primary btn-full">
+              <i data-lucide="zap"></i> Query & Sync Live Supabase Database
+            </button>
+          </div>
+
+          <!-- Postman Tab -->
+          <div id="postmanConnView" class="conn-view">
+            <div class="form-group">
+              <label>Postman Endpoint / Share URL</label>
+              <input type="text" id="postmanUrlInput" placeholder="https://api.postman.com/..." class="form-input">
+            </div>
+            <button id="fetchPostmanBtn" class="btn btn-primary btn-full">
+              <i data-lucide="refresh-cw"></i> Sync Postman Data
+            </button>
+          </div>
+
+          <!-- Raw JSON Tab -->
+          <div id="rawjsonConnView" class="conn-view">
+            <div class="form-group">
+              <textarea id="rawJsonInput" rows="8" class="form-textarea" placeholder="Paste JSON object..."></textarea>
+            </div>
+            <button id="applyRawJsonBtn" class="btn btn-primary btn-full">
+              <i data-lucide="check"></i> Apply Payload
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TV PRESENTATION SLIDESHOW KIOSK -->
+    <div id="slideshowOverlay" class="slideshow-overlay">
+      <div class="slideshow-container">
+        <div class="slideshow-header">
+          <div class="slideshow-brand">
+            <span class="logo-title">VOYX</span>
+            <span class="slideshow-live"><span class="pulse-dot"></span> KIOSK MODE</span>
+          </div>
+          <div class="slideshow-controls">
+            <button id="slidePrevBtn" class="slide-btn"><i data-lucide="chevron-left"></i></button>
+            <span id="slideIndicator" class="slide-indicator">Slide 1 of 4</span>
+            <button id="slideNextBtn" class="slide-btn"><i data-lucide="chevron-right"></i></button>
+            <button id="slidePlayPauseBtn" class="slide-btn active"><i data-lucide="pause"></i></button>
+            <button id="exitSlideshowBtn" class="slide-btn exit"><i data-lucide="x"></i> Exit Presentation</button>
+          </div>
+        </div>
+
+        <div class="slides-viewport">
+          <div class="slide active" id="slide1">
+            <h2 class="slide-headline">LIVE AIRPORT PERFORMANCE OVERVIEW</h2>
+            <div class="slide-stats-grid">
+              <div class="slide-stat-card glow-card">
+                <span class="slide-lbl">TODAY'S ORDERS</span>
+                <span class="slide-val text-orange" id="tvTodayOrders">28</span>
+                <span class="slide-sub">₹<span id="tvTodayRev">24.85K</span> Revenue</span>
+              </div>
+              <div class="slide-stat-card">
+                <span class="slide-lbl">AUGUST MTD TOTAL</span>
+                <span class="slide-val" id="tvMtdOrders">1,482</span>
+                <span class="slide-sub">₹<span id="tvMtdRev">1,280.40K</span> Revenue</span>
+              </div>
+              <div class="slide-stat-card">
+                <span class="slide-lbl">PREV MONTH SAME DAY</span>
+                <span class="slide-val" id="tvPrevSameOrders">1,120</span>
+                <span class="slide-sub">₹<span id="tvPrevSameRev">980.50K</span> Revenue</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide" id="slide2">
+            <h2 class="slide-headline">🏆 TOP SALES REP SPOTLIGHT</h2>
+            <div class="spotlight-wrapper">
+              <div class="spotlight-badge"><i data-lucide="crown"></i> NUMBER 1 SALES REP</div>
+              <div class="spotlight-avatar" id="spotlightAvatar">F</div>
+              <h1 class="spotlight-name" id="spotlightName">Faizan</h1>
+              <div class="spotlight-metrics">
+                <div class="metric-box">
+                  <span class="lbl">MTD Orders</span>
+                  <span class="val" id="spotlightMtdOrders">310</span>
+                </div>
+                <div class="metric-box">
+                  <span class="lbl">MTD Revenue</span>
+                  <span class="val text-orange">₹<span id="spotlightMtdRev">288.4K</span></span>
+                </div>
+                <div class="metric-box">
+                  <span class="lbl">Target Achieved</span>
+                  <span class="val text-green" id="spotlightTarget">124%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide" id="slide3">
+            <h2 class="slide-headline">✈️ TOP TRAVEL DESTINATIONS</h2>
+            <div class="tv-destinations-grid" id="tvDestinationsGrid"></div>
+          </div>
+
+          <div class="slide" id="slide4">
+            <h2 class="slide-headline">📈 MONTHLY GROWTH TRAJECTORY</h2>
+            <div class="tv-chart-box">
+              <canvas id="tvMonthlyChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="slideshow-ticker">
+          <div class="ticker-content" id="tickerText">
+            🚀 VOYX AIRPORT DASHBOARD • SUPABASE CONNECTED • TODAY ORDERS: 28 (₹24.85K) • TOP REP: FAIZAN (310 MTD ORDERS) • TOP DESTINATION: THAILAND (485 BOOKINGS)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES REP DETAIL DRAWER -->
+    <div id="repDrawerModal" class="modal-overlay">
+      <div class="modal-card rep-drawer">
+        <div class="modal-header">
+          <div class="rep-header-info">
+            <div class="avatar large" id="repDrawerAvatar">F</div>
+            <div>
+              <h3 id="repDrawerName">Faizan</h3>
+              <span class="rep-rank-tag" id="repDrawerRank">Rank #1 Sales Rep</span>
+            </div>
+          </div>
+          <button class="modal-close" id="closeRepDrawer"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+            <div style="background:var(--bg-main);padding:10px;border-radius:8px;text-align:center">
+              <span style="font-size:11px;color:var(--text-muted)">Today</span>
+              <div class="bold" id="repDrawerDay" style="font-size:13px">9 Orders</div>
+            </div>
+            <div style="background:var(--bg-main);padding:10px;border-radius:8px;text-align:center">
+              <span style="font-size:11px;color:var(--text-muted)">MTD Orders</span>
+              <div class="bold" id="repDrawerMtd" style="font-size:13px">310</div>
+            </div>
+            <div style="background:var(--bg-main);padding:10px;border-radius:8px;text-align:center">
+              <span style="font-size:11px;color:var(--text-muted)">MTD Rev</span>
+              <div class="bold text-orange" id="repDrawerRev" style="font-size:13px">₹288.4K</div>
+            </div>
+            <div style="background:var(--bg-main);padding:10px;border-radius:8px;text-align:center">
+              <span style="font-size:11px;color:var(--text-muted)">ARPU</span>
+              <div class="bold" id="repDrawerArpu" style="font-size:13px">₹930</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <label>Target Goal Progress (250 Orders)</label>
+              <span class="bold" id="repDrawerTargetPct">124%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill green" id="repDrawerTargetBar" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div>
+            <h4>Sales Performance Breakdown</h4>
+            <canvas id="repDetailChart" height="180"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="data-connector.js"></script>
+  <script src="slideshow.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
